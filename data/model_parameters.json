@@ -1,0 +1,82 @@
+{
+  "cutoff_week": 8,
+  "training_n": 76,
+  "test_n": 18,
+  "baseline_ode": {
+    "A0": 0.8088429186452044,
+    "A_eq": 0.2829595645656958,
+    "k": 0.19672890708097573
+  },
+  "rain_definition": "rain >0 mm/h at start hour",
+  "wind_definition": "wind_kmh >20 at class start hour; called elevated wind, NOT gale",
+  "exam_week_definition": "Week 2,3,5,7,9,10 in-person exams; coursework deadlines excluded",
+  "temp_center_train": 6.7144736842105255,
+  "note": "Every factor is fitted independently against the same baseline ODE; no combined factor models.",
+  "models": {
+    "Baseline": {
+      "coefficients": {},
+      "MAE": 0.13015564730630935,
+      "RMSE": 0.15452061943750148,
+      "n_sessions": 18
+    },
+    "Course": {
+      "coefficients": {
+        "COMP0206": -0.7445130153880385,
+        "COMP0207": 0.4011442829453178,
+        "COMP0208": -0.20947092758839106,
+        "COMP0209": 0.28344542014162827
+      },
+      "MAE": 0.10237934434756492,
+      "RMSE": 0.12750334034171523,
+      "n_sessions": 18
+    },
+    "Sunny": {
+      "coefficients": {
+        "sunny": 0.1587738316111916
+      },
+      "MAE": 0.13174406953277085,
+      "RMSE": 0.15521734460300596,
+      "n_sessions": 18
+    },
+    "Rain": {
+      "coefficients": {
+        "rain": 0.0165677937731577
+      },
+      "MAE": 0.13015564730630935,
+      "RMSE": 0.15452061943750148,
+      "n_sessions": 18
+    },
+    "Temperature": {
+      "coefficients": {
+        "temperature": 0.027720610537239124
+      },
+      "MAE": 0.13083092607684677,
+      "RMSE": 0.15484037991836255,
+      "n_sessions": 18
+    },
+    "Afternoon": {
+      "coefficients": {
+        "afternoon": 0.18029833555737468
+      },
+      "MAE": 0.13732488055943015,
+      "RMSE": 0.15747361253291528,
+      "n_sessions": 18
+    },
+    "Exam_Week": {
+      "coefficients": {
+        "exam_week": 0.045793075121032104
+      },
+      "MAE": 0.1344732259282656,
+      "RMSE": 0.15571709306038628,
+      "n_sessions": 18
+    },
+    "Elevated_Wind": {
+      "coefficients": {
+        "wind_high": -0.07531856996204694
+      },
+      "MAE": 0.1272507612751961,
+      "RMSE": 0.1530558300118352,
+      "n_sessions": 18
+    }
+  }
+}
