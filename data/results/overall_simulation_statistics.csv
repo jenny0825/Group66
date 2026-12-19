@@ -1,0 +1,12 @@
+metric,value
+n_sessions,94.0
+n_registered_per_session,58.0
+n_monte_carlo_runs,2000.0
+actual_recorded_term_rate,0.5376008804108584
+expected_term_rate_from_ode_model,0.5409578523959745
+mean_simulated_term_rate,0.5409391966250918
+sd_simulated_term_rate,0.006281683942470917
+simulation_interval_95_lower,0.528613352898019
+simulation_interval_95_upper,0.5530080704328687
+monte_carlo_mean_ci_95_lower,0.5406638896878445
+monte_carlo_mean_ci_95_upper,0.5412145035623391
