@@ -1,9 +1,9 @@
 """COMP0212: Baseline ODE and seven INDEPENDENT parallel factor models.
 
-Run: python parallel_ode_exam_week_wind.py
+Run: python code/parallel_ode_exam_week_wind.py
 Input: combined_courses_exam_week_94.csv (94 final rows), RAI_attendance_clean_96.csv,
        UCL_East_class_weather.csv (96 rows each; match only final 94).
-Output: Results(Weeks 1-8 training, Weeks 9-10 testing only).
+Output: data/results/ (CSVs), data/model_parameters.json, figures/ (plots).
 Requires: numpy, scipy, matplotlib.
 """
 from __future__ import annotations
@@ -20,9 +20,12 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from datetime import datetime
 
-ROOT = Path(__file__).resolve().parent
-OUT = ROOT / 'Results'
-OUT.mkdir(exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data'
+OUT = DATA / 'results'
+FIGURES = ROOT / 'figures'
+OUT.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 CUTOFF = 8
 TEST_DATE = datetime(2026,3,16)
 COURSES = ['COMP0206', 'COMP0207', 'COMP0208', 'COMP0209']
@@ -31,7 +34,7 @@ FACTOR_KEYS = ['Course', 'Sunny', 'Rain', 'Temperature', 'Afternoon', 'Exam_Week
 
 
 def read_csv(file):
-    with (ROOT / file).open(newline='', encoding='utf-8-sig') as handle:
+    with (DATA / file).open(newline='', encoding='utf-8-sig') as handle:
         return list(csv.DictReader(handle))
 
 
@@ -209,7 +212,7 @@ def plot_model(rows, kind, pred, filename, baseline=None):
     fig.text(.5,.01,'Lines connect predictions at scheduled sessions; they are not a continuous ODE trajectory.',
              ha='center',fontsize=9,color='#555555')
     fig.tight_layout(rect=[0,.025,1,.95])
-    fig.savefig(OUT/filename,dpi=190,bbox_inches='tight')
+    fig.savefig(FIGURES/filename,dpi=190,bbox_inches='tight')
     plt.close(fig)
 
 
@@ -220,7 +223,7 @@ def main():
     rows = load_and_match()
     if len(rows)!=94:raise ValueError('Expected 94 sessions')
     # Fixed split: train on Weeks 1-8, test on Weeks 9-10.
-    root_out=ROOT/'Results_8_2'
+    root_out=OUT
     root_out.mkdir(exist_ok=True)
     print('\n=== DATA SUMMARY ===')
     print(f'Total sessions: {len(rows)}')
@@ -282,7 +285,7 @@ def main():
         write_csv('session_predictions.csv',records,list(records[0]))
         write_csv('model_comparison.csv',comparisons,['model','MAE','RMSE','n_sessions'])
         write_csv('factor_coefficients.csv',factor_coeff,['model','feature','coefficient_log_odds'])
-        with (OUT/'model_parameters.json').open('w',encoding='utf-8') as f:
+        with (DATA/'model_parameters.json').open('w',encoding='utf-8') as f:
             json.dump(output_json,f,indent=2,ensure_ascii=False)
         fig,ax=plt.subplots(figsize=(10,6))
         ypos=np.arange(len(comparisons))
@@ -292,7 +295,9 @@ def main():
         ax.set_xlabel('Test error (lower is better)')
         ax.set_title(f'Independent Parallel Models | Train Weeks 1-{cutoff}, Test {cutoff+1}-10')
         ax.grid(axis='x',alpha=.2);ax.legend()
-        fig.tight_layout();fig.savefig(OUT/'09_All_Models_Comparison.png',dpi=190);plt.close(fig)
-    print('ALL RESULTS:',root_out)
+        fig.tight_layout();fig.savefig(FIGURES/'09_All_Models_Comparison.png',dpi=190);plt.close(fig)
+    print('CSV results:', root_out)
+    print('Model parameters:', DATA / 'model_parameters.json')
+    print('Figures:', FIGURES)
 
 if __name__=='__main__':main()

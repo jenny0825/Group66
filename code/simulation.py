@@ -1,6 +1,6 @@
 """COMP0212 Term 2: Binomial Monte Carlo simulation of recorded check-ins.
 
-Run: python run_term2_simulation.py
+Run: python code/simulation.py
 Requires: numpy, pandas, matplotlib
 
 IMPORTANT: p_i is the modelled probability of a RECORDED CHECK-IN, not
@@ -10,16 +10,21 @@ probability to this main simulation.
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parent
-OUT = ROOT / 'Simulation_Results'
-OUT.mkdir(exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data'
+OUT = DATA / 'results'
+FIGURES = ROOT / 'figures'
+OUT.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 N_RUNS = 2000
 SEED = 2026
 
 # STEP 1: Read genuine predictions from the fitted joint ODE + Course + Wind model.
-data = pd.read_csv(ROOT / 'final_model_94_sessions.csv')
+data = pd.read_csv(DATA / 'final_model_94_sessions.csv')
 assert len(data) == 94, 'Expected 94 Term 2 sessions.'
 assert data['teaching_week'].between(1, 10).all()
 assert set(data['split']) == {'train', 'test'}
@@ -83,7 +88,7 @@ ax.axvline(76.5, ls=':', lw=2, color='gray', label='Train / test split')
 ax.set(xlabel='Session number (chronological)', ylabel='Recorded check-in rate',
        title='Term 2: Observed vs ODE Prediction vs Monte Carlo Mean (94 sessions)', ylim=(0,1))
 ax.grid(alpha=.18); ax.legend(fontsize=9, loc='best')
-fig.tight_layout(); fig.savefig(OUT/'01_Observed_Model_and_MC_Mean_94.png',dpi=200);plt.close(fig)
+fig.tight_layout(); fig.savefig(FIGURES/'01_Observed_Model_and_MC_Mean_94.png',dpi=200);plt.close(fig)
 
 # FIGURE 2: distribution over entire-term recorded check-in rate.
 fig, ax = plt.subplots(figsize=(10,5.4))
@@ -94,7 +99,7 @@ ax.axvspan(sim_interval[0]*100,sim_interval[1]*100,alpha=.12,label='95% simulati
 ax.set(xlabel='Simulated total Term 2 check-in rate (%)',ylabel='Number of Monte Carlo runs',
        title=f'Monte Carlo Distribution — {N_RUNS:,} Simulated Terms')
 ax.legend();ax.grid(alpha=.12)
-fig.tight_layout();fig.savefig(OUT/'02_Monte_Carlo_Term_Attendance_Histogram.png',dpi=200);plt.close(fig)
+fig.tight_layout();fig.savefig(FIGURES/'02_Monte_Carlo_Term_Attendance_Histogram.png',dpi=200);plt.close(fig)
 
 # FIGURE 3: per-week observed vs predicted plus 95% simulation intervals.
 week_x=np.arange(1,11)
@@ -117,7 +122,7 @@ ax.axvline(8.5,ls=':',color='gray',label='Train / test boundary')
 ax.set(xlabel='Teaching week',ylabel='Recorded check-in rate',
        title='Term 2 Weekly Check-in Rates: Observed, Predicted & Simulated',ylim=(0,1),xticks=week_x)
 ax.grid(alpha=.18);ax.legend(fontsize=9)
-fig.tight_layout();fig.savefig(OUT/'03_Weekly_Observed_Predicted_Simulation.png',dpi=200);plt.close(fig)
+fig.tight_layout();fig.savefig(FIGURES/'03_Weekly_Observed_Predicted_Simulation.png',dpi=200);plt.close(fig)
 
 print('Simulation completed:', N_RUNS, 'runs x', len(data), 'sessions')
 print('Actual recorded Term 2 rate:', round(observed_term_rate,4))

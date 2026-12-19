@@ -1,6 +1,6 @@
 """Extra sensitivity scenario: physical attendance followed by card tapping.
 
-run: python run_extra_missed_tap_simulation.py --missed-tap-prob 0.05
+Example: python code/run_extra_missed_tap_simulation.py --missed-tap-prob 0.05
 0.05 is an illustrative assumption, NOT a measured or fitted probability.
 The existing recorded-check-in model is preserved: p_physical*(1-q)=p_checkin.
 """
@@ -24,8 +24,8 @@ def main():
     if not 0 <= q < 1 or args.runs < 2:
         parser.error('Require 0 <= missed-tap-prob < 1 and runs >= 2.')
 
-    root = Path(__file__).resolve().parent
-    data = pd.read_csv(root / 'final_model_94_sessions.csv')
+    root = Path(__file__).resolve().parents[1]
+    data = pd.read_csv(root / 'data' / 'final_model_94_sessions.csv')
     n_raw = data['total'].to_numpy(dtype=float)
     p_checkin = data['predicted_checkin_probability'].to_numpy(dtype=float)
     if (not np.isfinite(n_raw).all() or not np.isfinite(p_checkin).all()
@@ -48,8 +48,15 @@ def main():
     missed = physical - recorded
     assert np.all((recorded <= physical) & (physical <= n[None, :]))
 
-    out = root / f'Extra_Missed_Tap_q_{q:.6f}'
-    out.mkdir(exist_ok=True)
+    out = root / 'data' / 'results'
+    figures = root / 'figures'
+    # Keep alternative scenarios separate from the submitted q=0.05, 2000-run results.
+    if (q, args.runs, args.seed) != (0.05, 2000, 2026):
+        scenario = f'missed_tap_q_{q:.6f}_runs_{args.runs}_seed_{args.seed}'
+        out = out / scenario
+        figures = figures / scenario
+    out.mkdir(parents=True, exist_ok=True)
+    figures.mkdir(parents=True, exist_ok=True)
     data['assumed_missed_tap_probability'] = q
     data['inferred_physical_attendance_probability'] = p_physical
     for label, counts in [('physical', physical), ('recorded', recorded), ('missed', missed)]:
@@ -86,12 +93,13 @@ def main():
            title=f'Extra missed-tap scenario: assumed q={q:.1%}')
     ax.legend()
     fig.tight_layout()
-    fig.savefig(out / 'extra_physical_vs_recorded.png', dpi=200)
+    fig.savefig(figures / 'extra_physical_vs_recorded.png', dpi=200)
     plt.close(fig)
     print(summary.to_string(index=False))
     print('Scenario only: physical attendance is inferred under assumed q, not observed.')
     print('95% intervals condition on fitted probabilities and assumed q.')
-    print('Outputs:', out)
+    print('CSV results:', out)
+    print('Figures:', figures)
 
 
 if __name__ == '__main__':

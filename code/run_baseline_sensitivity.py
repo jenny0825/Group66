@@ -1,6 +1,6 @@
 """One-at-a-time sensitivity analysis of the fitted baseline ODE.
 
-Run from the project directory with: python run_baseline_sensitivity.py
+Run from the project directory with: python code/run_baseline_sensitivity.py
 The low/high values are illustrative perturbations, not confidence bounds.
 """
 import json
@@ -12,10 +12,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-ROOT = Path(__file__).resolve().parent
-OUT = ROOT / 'Sensitivity_Results'
-OUT.mkdir(exist_ok=True)
-PARAMS = json.loads((ROOT / 'Results_8_2' / 'model_parameters.json').read_text())['baseline_ode']
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'figures'
+OUT.mkdir(parents=True, exist_ok=True)
+PARAMS = json.loads((ROOT / 'data' / 'model_parameters.json').read_text())['baseline_ode']
 
 weeks = np.linspace(1, 10, 181)
 t = weeks - 1
